@@ -1,0 +1,8 @@
+{
+  "name": "Portal Asesor Eksternal",
+  "description": "Aplikasi pendataan, unggah berkas, dan verifikasi asesor eksternal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,179 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'seksipemasaran.uptbkdjatim@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidRekening(rek) {
+      return rek is map &&
+        rek.keys().hasOnly(['namaBank', 'nomorRekening', 'namaPemilik']) &&
+        (!('namaBank' in rek) || (rek.namaBank is string && rek.namaBank.size() <= 100)) &&
+        (!('nomorRekening' in rek) || (rek.nomorRekening is string && rek.nomorRekening.size() <= 40 && rek.nomorRekening.matches('^(|[0-9]{4,30})$'))) &&
+        (!('namaPemilik' in rek) || (rek.namaPemilik is string && rek.namaPemilik.size() <= 120));
+    }
+
+    function isValidFileMeta(f) {
+      return f is map &&
+        f.keys().hasAll(['name', 'size', 'type', 'uploadedAt']) &&
+        f.keys().hasOnly(['id', 'name', 'size', 'type', 'url', 'storagePath', 'uploadedAt']) &&
+        (!('id' in f) || (f.id is string && f.id.size() <= 128)) &&
+        f.name is string && f.name.size() >= 1 && f.name.size() <= 255 &&
+        f.size is number && f.size > 0 && f.size <= 5242880 &&
+        f.type is string && f.type in ['application/pdf', 'image/jpeg', 'image/png'] &&
+        (!('url' in f) || (f.url is string && f.url.size() <= 2048)) &&
+        (!('storagePath' in f) || (f.storagePath is string && f.storagePath.size() <= 500)) &&
+        f.uploadedAt is string && f.uploadedAt.size() <= 40;
+    }
+
+    function isValidDokumenMap(dok) {
+      return dok is map &&
+        dok.keys().hasOnly(['ktp', 'cv', 'sertifikat', 'ijazah', 'npwp', 'bukuTabungan', 'contohKerja']) &&
+        (!('ktp' in dok) || dok.ktp == null || isValidFileMeta(dok.ktp)) &&
+        (!('cv' in dok) || dok.cv == null || isValidFileMeta(dok.cv)) &&
+        (!('sertifikat' in dok) || dok.sertifikat == null || isValidFileMeta(dok.sertifikat)) &&
+        (!('ijazah' in dok) || dok.ijazah == null || isValidFileMeta(dok.ijazah)) &&
+        (!('npwp' in dok) || dok.npwp == null || isValidFileMeta(dok.npwp)) &&
+        (!('bukuTabungan' in dok) || dok.bukuTabungan == null || isValidFileMeta(dok.bukuTabungan)) &&
+        (!('contohKerja' in dok) || (dok.contohKerja is list && dok.contohKerja.size() <= 10 && (dok.contohKerja.size() == 0 || isValidFileMeta(dok.contohKerja[0]))));
+    }
+
+    function isValidAsesor(data) {
+      return data.keys().hasAll([
+        'uid', 'username', 'nik', 'namaDepan', 'tempatLahir', 'tanggalLahir',
+        'jenisKelamin', 'alamatKtp', 'provinsiKtp', 'kotaKtp', 'samaDenganKtp',
+        'alamatDomisili', 'provinsiDomisili', 'kotaDomisili', 'noTelepon', 'email',
+        'noSertifikat', 'tanggalTerbitSertifikat', 'tanggalBerlakuSertifikat',
+        'pdpConsent', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'username', 'nik', 'gelarDepan', 'namaDepan', 'namaTengah',
+        'namaBelakang', 'gelarBelakang', 'tempatLahir', 'tanggalLahir',
+        'jenisKelamin', 'alamatKtp', 'provinsiKtp', 'kotaKtp', 'samaDenganKtp',
+        'alamatDomisili', 'provinsiDomisili', 'kotaDomisili', 'noTelepon', 'email',
+        'npwp', 'noSertifikat', 'tanggalTerbitSertifikat', 'tanggalBerlakuSertifikat',
+        'pdpConsent', 'status', 'catatanAdmin', 'rekening', 'dokumen',
+        'submittedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.username is string && data.username.size() >= 3 && data.username.size() <= 50 && data.username.matches('^[a-zA-Z0-9_.-]+$') &&
+      data.nik is string && data.nik.size() == 16 && data.nik.matches('^[0-9]{16}$') &&
+      (!('gelarDepan' in data) || (data.gelarDepan is string && data.gelarDepan.size() <= 50)) &&
+      data.namaDepan is string && data.namaDepan.size() >= 1 && data.namaDepan.size() <= 100 &&
+      (!('namaTengah' in data) || (data.namaTengah is string && data.namaTengah.size() <= 100)) &&
+      (!('namaBelakang' in data) || (data.namaBelakang is string && data.namaBelakang.size() <= 100)) &&
+      (!('gelarBelakang' in data) || (data.gelarBelakang is string && data.gelarBelakang.size() <= 50)) &&
+      data.tempatLahir is string && data.tempatLahir.size() >= 1 && data.tempatLahir.size() <= 100 &&
+      data.tanggalLahir is string && data.tanggalLahir.size() >= 8 && data.tanggalLahir.size() <= 20 && data.tanggalLahir.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.jenisKelamin is string && data.jenisKelamin in ['Laki-laki', 'Perempuan'] &&
+      data.alamatKtp is string && data.alamatKtp.size() >= 5 && data.alamatKtp.size() <= 500 &&
+      data.provinsiKtp is string && data.provinsiKtp.size() >= 1 && data.provinsiKtp.size() <= 100 &&
+      data.kotaKtp is string && data.kotaKtp.size() >= 1 && data.kotaKtp.size() <= 100 &&
+      data.samaDenganKtp is bool &&
+      data.alamatDomisili is string && data.alamatDomisili.size() >= 5 && data.alamatDomisili.size() <= 500 &&
+      data.provinsiDomisili is string && data.provinsiDomisili.size() >= 1 && data.provinsiDomisili.size() <= 100 &&
+      data.kotaDomisili is string && data.kotaDomisili.size() >= 1 && data.kotaDomisili.size() <= 100 &&
+      data.noTelepon is string && data.noTelepon.size() >= 8 && data.noTelepon.size() <= 25 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 150 &&
+      (!('npwp' in data) || (data.npwp is string && data.npwp.size() <= 16 && data.npwp.matches('^(|[0-9]{15,16})$'))) &&
+      data.noSertifikat is string && data.noSertifikat.size() >= 3 && data.noSertifikat.size() <= 100 &&
+      data.tanggalTerbitSertifikat is string && data.tanggalTerbitSertifikat.size() >= 8 && data.tanggalTerbitSertifikat.size() <= 20 && data.tanggalTerbitSertifikat.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.tanggalBerlakuSertifikat is string && data.tanggalBerlakuSertifikat.size() >= 8 && data.tanggalBerlakuSertifikat.size() <= 20 && data.tanggalBerlakuSertifikat.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.pdpConsent is bool && data.pdpConsent == true &&
+      data.status is string && data.status in ['Belum lengkap', 'Menunggu verifikasi', 'Wawancara', 'Disetujui', 'Ditolak'] &&
+      (!('catatanAdmin' in data) || (data.catatanAdmin is string && data.catatanAdmin.size() <= 2000)) &&
+      (!('rekening' in data) || isValidRekening(data.rekening)) &&
+      (!('dokumen' in data) || isValidDokumenMap(data.dokumen)) &&
+      (!('submittedAt' in data) || data.submittedAt == null || (data.submittedAt is string && data.submittedAt.size() <= 40)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameDoc(data) {
+      return data.keys().hasAll(['uid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    match /asesors/{asesorId} {
+      allow get: if isValidId(asesorId) && (isOwner(asesorId) || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(asesorId) &&
+        isOwner(asesorId) &&
+        isValidAsesor(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().status == 'Belum lengkap' &&
+        (!('catatanAdmin' in incoming()) || incoming().catatanAdmin == '') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(asesorId) &&
+        isValidAsesor(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().username == existing().username &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'catatanAdmin', 'updatedAt'])) ||
+          (isOwner(asesorId) &&
+            existing().status in ['Belum lengkap', 'Ditolak'] &&
+            incoming().status in ['Belum lengkap', 'Menunggu verifikasi'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['dokumen', 'rekening', 'status', 'submittedAt', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(asesorId) && isAdmin();
+    }
+
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidId(username);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isValidId(username) &&
+        isValidUsernameDoc(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(username) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

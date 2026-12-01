@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "Asesor": {
+      "title": "Asesor",
+      "description": "Data profil, sertifikat, dokumen pendukung, rekening, dan status verifikasi asesor eksternal.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID pemilik akun asesor."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 50,
+          "pattern": "^[a-zA-Z0-9_.-]+$",
+          "description": "Username unik untuk login asesor."
+        },
+        "nik": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^[0-9]{16}$",
+          "description": "Nomor Induk Kependudukan 16 digit."
+        },
+        "gelarDepan": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "namaDepan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "namaTengah": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "namaBelakang": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "gelarBelakang": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "tempatLahir": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "tanggalLahir": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "jenisKelamin": {
+          "type": "string",
+          "enum": ["Laki-laki", "Perempuan"]
+        },
+        "alamatKtp": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "provinsiKtp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kotaKtp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "samaDenganKtp": {
+          "type": "boolean"
+        },
+        "alamatDomisili": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "provinsiDomisili": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kotaDomisili": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "noTelepon": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150
+        },
+        "npwp": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^(|[0-9]{15,16})$"
+        },
+        "noSertifikat": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "tanggalTerbitSertifikat": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "tanggalBerlakuSertifikat": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "pdpConsent": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Belum lengkap", "Menunggu verifikasi", "Wawancara", "Disetujui", "Ditolak"]
+        },
+        "catatanAdmin": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rekening": {
+          "type": "object",
+          "description": "Data rekening bank asesor (namaBank, nomorRekening, namaPemilik)."
+        },
+        "dokumen": {
+          "type": "object",
+          "description": "Metadata dokumen unggahan asesor."
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "nik",
+        "namaDepan",
+        "tempatLahir",
+        "tanggalLahir",
+        "jenisKelamin",
+        "alamatKtp",
+        "provinsiKtp",
+        "kotaKtp",
+        "samaDenganKtp",
+        "alamatDomisili",
+        "provinsiDomisili",
+        "kotaDomisili",
+        "noTelepon",
+        "email",
+        "noSertifikat",
+        "tanggalTerbitSertifikat",
+        "tanggalBerlakuSertifikat",
+        "pdpConsent",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Reservasi username unik untuk mencegah duplikasi akun asesor.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID akun yang memiliki peran admin.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/asesors/{asesorId}": {
+      "schema": { "$ref": "#/entities/Asesor" },
+      "description": "Dokumen profil dan berkas asesor eksternal, dikunci berdasarkan kepemilikan UID dan peran admin."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Pemetaan username unik ke UID pemilik tanpa menyimpan PII."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar otoritas admin untuk pemeriksaan peran di security rules."
+    }
+  }
+}
